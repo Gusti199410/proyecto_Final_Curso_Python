@@ -4,6 +4,7 @@ from turtle import back
 from typing import final
 from colorama import Back, Fore, Style, init
 import os  
+import pandas as pd
 
 init(autoreset=True)
 
@@ -74,13 +75,15 @@ def Agregar_Alumno(conexion):
     finally:
         cursor.close()
 
-def mostrar_Alumno(conexion):
+def opciones_Alumno(conexion):
     cursor=conexion.cursor()
     try:
         print(Fore.CYAN + "\t\t ---- CONSULTAR ALUMNO ----" + Style.RESET_ALL)
-        print(Fore.WHITE + "1. Mostrar a todos los alumnos: " + Style.RESET_ALL)
+        print("1. Mostrar a todos los alumnos: " )
         print("2. Eliminar alumno: ")
-        print("3. Atrás: ")
+        print("3. Buscar alumno: ")
+        print("4. Importar Alumnos a csv")
+        print("5. Atrás: ")
 
         while True:
             opcion=input(Fore.WHITE+"Ingrese opción: "+Style.RESET_ALL).strip()
@@ -114,22 +117,23 @@ def mostrar_Alumno(conexion):
 
             elif opcion == "2":
                 print(Fore.CYAN+"\t---- ELIMINAR ALUMNO ----"+Style.RESET_ALL)
-                cursor.execute("SELECT id, nombre, apellido from alumnos")
-                alumnos=cursor.fetchall()
-                if not alumnos:
-                    print(Fore.YELLOW+"NO HAY ALUMNOS EN LA BASE DE DATOS"+Style.RESET_ALL)
-                    input("presione cualquier tecla...")
-                    os.system("cls")
-                    return
-
-                print(Fore.GREEN+"--- ALUMNOS INSCRIPTOS ---"+Style.RESET_ALL)
-                for alumno in alumnos:
-                    print(f"{Fore.WHITE}ID:{alumno[0]} | NOMBRE:{alumno[1]} | APELLIDO:{alumno[2]}{Style.RESET_ALL}")
-
-                print(Fore.CYAN+"0: Atrás"+Style.RESET_ALL)
+                
 
                 while True or opcion=="0":
                     while True:
+                        cursor.execute("SELECT id, nombre, apellido from alumnos")
+                        alumnos=cursor.fetchall()
+                        if not alumnos:
+                            print(Fore.YELLOW+"NO HAY ALUMNOS EN LA BASE DE DATOS"+Style.RESET_ALL)
+                            input("presione cualquier tecla...")
+                            os.system("cls")
+                            return
+                        print(Fore.GREEN+"--- ALUMNOS INSCRIPTOS ---"+Style.RESET_ALL)
+                        for alumno in alumnos:
+                            print(f"{Fore.WHITE}ID:{alumno[0]} | NOMBRE:{alumno[1]} | APELLIDO:{alumno[2]}{Style.RESET_ALL}")
+
+                        print(Fore.CYAN+"0: Atrás"+Style.RESET_ALL)
+
                         id_Alumno=input(Fore.WHITE+"INGRESE EL ID DEL ALUMNO QUE SEA ELIMINAR: "+Style.RESET_ALL).strip()
                         if id_Alumno.isdigit():
                             break
@@ -172,15 +176,53 @@ def mostrar_Alumno(conexion):
                                 break
                             else:
                                 print(Fore.RED+"[ERROR] Ingrese SI o NO"+Style.RESET_ALL)
-                                confirmacion=input(Fore.WHITE+f"DESEA ELIMINAR A {alumno[0]} {alumno[1]}: "+Style.RESET_ALL)
+                            confirmacion=input(Fore.WHITE+f"DESEA ELIMINAR A {alumno[0]} {alumno[1]}: "+Style.RESET_ALL).strip().capitalize()
+            
+            elif opcion== "3":
+                print(Fore.GREEN+"\t---- BUSCAR ALUMNO ----"+Style.RESET_ALL)
+                cursor.execute("SELECT * FROM alumnos")
+                alumnos=cursor.fetchall()
+                if not alumnos:
+                    print(Fore.YELLOW+"NO HAY ALUMNOS EN LA BASE DE DATOS"+Style.RESET_ALL)
+                    input("presione cualquier tecla...")
+                    os.system("cls")
+                    return
+                print(Fore.GREEN+"--- ALUMNOS INSCRIPTOS ---"+Style.RESET_ALL)
+                for alumno in alumnos:
+                    print(f"{Fore.WHITE}ID:{alumno[0]} | NOMBRE:{alumno[1]} | APELLIDO:{alumno[2]}{Style.RESET_ALL}")
+                
+                nombre=input("INGRESE NOMBRE: ").strip().capitalize()
+                cursor.execute("SELECT * FROM alumnos WHERE Nombre = ? ",(nombre,))
+                alumno=cursor.fetchone()
+                print(f"{alumno[0]:3}\t|{alumno[1]:}\t|{alumno[2]:20}\t|{alumno[3]:10}\t|{alumno[4]:}\t|{alumno[5]:}")
 
-            elif opcion == "3":
+                if not alumno:
+                        print(Fore.RED+"NO SE ENCONTRO ALUMNO CON ESE NOMBRE"+Style.RESET_ALL)
+                        input("presione cualquier tecla...")
+                        os.system("cls")
+                        break
+            elif opcion == "4":
+                cursor.execute("SELECT * FROM alumnos")
+                alumnos=cursor.fetchall()
+                if not alumnos:
+                    print(Fore.YELLOW+"NO HAY ALUMNOS EN LA BASE DE DATOS"+Style.RESET_ALL)
+                    input("presione cualquier tecla...")
+                    os.system("cls")
+                    return
+                columnas_db=["ID","NOMBRE","APELLIDO","EDAD","CURSO","CORREO ELECTRONICO"]
+                df=pd.DataFrame(alumnos,columns=columnas_db)
+                df.to_csv('datos.csv',sep=";",index=False)
+                print("Exportado con exito")
+                input("...")
+            elif opcion == "5":
                 return
 
-            print(Fore.CYAN+"\n ===== CONSULTAR ALUMNO ====="+Style.RESET_ALL)
-            print("1.Mostrar a todos los alumnos: ")
-            print("2.Eliminar alumno: ")
-            print("3.Atras: ")
+            print(Fore.CYAN + "\t\t ---- CONSULTAR ALUMNO ----" + Style.RESET_ALL)
+            print("1. Mostrar a todos los alumnos: " )
+            print("2. Eliminar alumno: ")
+            print("3. Buscar alumno: ")
+            print("4. Importar Alumnos a csv")
+            print("5. Atrás: ")
 
     except sqlite3.IntegrityError:
         print(Fore.RED+"[ERROR] El email cargado ya está registrado."+Style.RESET_ALL)

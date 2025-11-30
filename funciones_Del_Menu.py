@@ -4,7 +4,7 @@ import os
 from turtle import back
 from colorama import Back, Fore, Style
 import tkinter as tk
-from sql3 import Agregar_Alumno, mostrar_Alumno
+from sql3 import *
 
 print("\n")
 
@@ -30,7 +30,7 @@ def menu(conexion):
 
             elif opcion == "2":
                 print(Fore.CYAN + "\n→ Mostrando alumnos registrados...\n" + Style.RESET_ALL)
-                mostrar_Alumno(conexion)
+                opciones_Alumno(conexion)
 
             elif opcion == "3":
                 print(Fore.RED + "\nSALIENDO DEL SISTEMA...\n" + Style.RESET_ALL)
